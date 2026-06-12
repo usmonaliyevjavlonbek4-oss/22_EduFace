@@ -62,7 +62,6 @@ body { background: var(--bg); color: var(--text); font-family: 'Inter', system-u
 .nav-item:hover { background: var(--surface2); color: var(--text); }
 .nav-item.active { background: rgba(0,200,150,0.12); color: var(--accent); }
 .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
-.nav-badge { margin-left: auto; background: var(--accent); color: #000; font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 20px; }
 
 .sidebar-footer { margin-top: auto; padding: 16px 12px; border-top: 1px solid var(--border); }
 
@@ -225,9 +224,6 @@ tbody tr:hover td { background: var(--surface2); }
   .btn-row { flex-direction: column; align-items: stretch; }
   .btn { justify-content: center; }
 }
-@media (max-width: 480px) {
-  .stats-grid { grid-template-columns: 1fr 1fr; }
-}
 
 .model-loader { display:flex; align-items:center; gap:10px; padding:10px 0; color:var(--text2); font-size:0.82rem; }
 .spinner { width:18px; height:18px; border:2px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin 0.7s linear infinite; flex-shrink:0; }
@@ -236,8 +232,6 @@ tbody tr:hover td { background: var(--surface2); }
 .empty-state { text-align:center; padding:40px 20px; color:var(--text2); }
 .empty-state .empty-icon { font-size:2.5rem; margin-bottom:12px; }
 .empty-state p { font-size:0.85rem; }
-
-.tag { display:inline-block; padding:3px 9px; border-radius:6px; font-size:0.68rem; font-weight:700; background:var(--surface3); color:var(--text2); }
 
 .toast-container { position:fixed; bottom:20px; right:20px; z-index:1000; display:flex; flex-direction:column; gap:10px; }
 .toast { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px 18px; font-size:0.82rem; min-width:260px; box-shadow:0 8px 24px rgba(0,0,0,0.4); animation:toastIn 0.3s ease; display:flex; align-items:center; gap:10px; }
@@ -458,7 +452,7 @@ tbody tr:hover td { background: var(--surface2); }
         <div class="table-wrap">
           <table>
             <thead><tr><th>Ism Familiya</th><th>Roli</th><th>Fan/Sinf</th><th>Paralel</th><th>Holati</th><th>Vaqt</th></tr></thead>
-            <tbody id="reportBody"><tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text2);">Filtr tanlang</td></tr>
+            <tbody id="reportBody"><tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text2);">Filtr tanlang</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -469,10 +463,8 @@ tbody tr:hover td { background: var(--surface2); }
         <div class="card-title">👥 Barcha shaxslar ro'yxati</div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>#</th><th>F.I.O</th><th>Roli</th><th>Fan / Sinf</th><th>Paralel</th><th>Yuz</th><th>Amallar</th></tr>
-            </thead>
-            <tbody id="personsListBody"><tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text2);">Yuklanmoqda...</td></tr>
-            </tbody>
+            <thead><tr><th>#</th><th>F.I.O</th><th>Roli</th><th>Fan / Sinf</th><th>Paralel</th><th>Yuz</th><th>Amallar</th></tr></thead>
+            <tbody id="personsListBody"><tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text2);">Yuklanmoqda...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -536,7 +528,6 @@ let adminOk = false;
 let notifications = [];
 let donutChart, lineChart, teacherChart, studentChart;
 
-// TUG'ILGAN storage funksiyalari (faqat localStorage)
 async function savePeople() {
   let store = people.map(p => ({ ...p, descriptor: p.descriptor ? Array.from(p.descriptor) : null }));
   localStorage.setItem(STORAGE_KEY_PEOPLE, JSON.stringify(store));
@@ -660,18 +651,24 @@ function navigateTo(page) {
 async function loadModels() {
   let els = [document.getElementById('modelLoadStatus'), document.getElementById('modelLoadStatus2')];
   els.forEach(el => { if(el) el.innerHTML = '<div class="spinner"></div> Yuz modellari yuklanmoqda...'; });
-  const URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model/";
+  
+  // ISHLAYOTGAN MODEL URL
+  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/model';
+  
   try {
-    await faceapi.nets.ssdMobilenetv1.loadFromUri(URL);
-    await faceapi.nets.faceLandmark68Net.loadFromUri(URL);
-    await faceapi.nets.faceRecognitionNet.loadFromUri(URL);
+    console.log('Modellar yuklanmoqda...');
+    await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+    
     faceapiReady = true;
+    console.log('Modellar tayyor!');
     els.forEach(el => { if(el) el.innerHTML = '✅ Modellar tayyor'; });
     showToast('Yuz tanish modellari tayyor', 'success');
   } catch(e) {
     console.error('Model yuklash xatosi:', e);
-    els.forEach(el => { if(el) el.innerHTML = '❌ Yuklashda xatolik. Internetni tekshiring.'; });
-    showToast('Yuz modellari yuklanmadi. Qayta yuklang', 'error');
+    els.forEach(el => { if(el) el.innerHTML = '❌ Yuklashda xatolik. Internetni tekshiring'; });
+    showToast('Yuz modellari yuklanmadi: ' + e.message, 'error');
   }
 }
 
@@ -699,32 +696,38 @@ function captureFaceWithLiveness(onSuccess, onClose) {
   function startLiveness() {
     iv = setInterval(async () => {
       if (!vid.videoWidth) return;
-      let det = await faceapi.detectSingleFace(vid, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.55 }))
-                      .withFaceLandmarks().withFaceDescriptor().catch(() => null);
-      if (det && det.descriptor) {
-        descriptorSamples.push(det.descriptor);
-        if (descriptorSamples.length > 8) descriptorSamples.shift();
-        let yaw = getHeadYaw(det.landmarks);
-        yawHistory.push(yaw);
-        if (yawHistory.length > 30) yawHistory.shift();
-        let prog = Math.min(100, (yawHistory.length / 20) * 100);
-        document.getElementById('lvProgress').style.width = prog + '%';
-        if (yawHistory.length >= 16) {
-          let range = Math.max(...yawHistory) - Math.min(...yawHistory);
-          if (range > 0.08 || yawHistory.length >= 26) {
-            clearInterval(iv);
-            document.getElementById('lvHint').innerHTML = '✅ Jonlilik tasdiqlandi! Saqlanmoqda...';
-            let avg = new Float32Array(128);
-            descriptorSamples.forEach(ds => { for(let i=0;i<128;i++) avg[i] += ds[i]; });
-            for(let i=0;i<128;i++) avg[i] /= descriptorSamples.length;
-            setTimeout(() => { closeM(); if(onSuccess) onSuccess(avg); }, 600);
-            return;
+      try {
+        const det = await faceapi.detectSingleFace(vid, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.55 }))
+                          .withFaceLandmarks()
+                          .withFaceDescriptor();
+        
+        if (det && det.descriptor) {
+          descriptorSamples.push(det.descriptor);
+          if (descriptorSamples.length > 8) descriptorSamples.shift();
+          let yaw = getHeadYaw(det.landmarks);
+          yawHistory.push(yaw);
+          if (yawHistory.length > 30) yawHistory.shift();
+          let prog = Math.min(100, (yawHistory.length / 20) * 100);
+          document.getElementById('lvProgress').style.width = prog + '%';
+          if (yawHistory.length >= 16) {
+            let range = Math.max(...yawHistory) - Math.min(...yawHistory);
+            if (range > 0.08 || yawHistory.length >= 26) {
+              clearInterval(iv);
+              document.getElementById('lvHint').innerHTML = '✅ Jonlilik tasdiqlandi! Saqlanmoqda...';
+              let avg = new Float32Array(128);
+              descriptorSamples.forEach(ds => { for(let i=0;i<128;i++) avg[i] += ds[i]; });
+              for(let i=0;i<128;i++) avg[i] /= descriptorSamples.length;
+              setTimeout(() => { closeM(); if(onSuccess) onSuccess(avg); }, 600);
+              return;
+            }
           }
+          document.getElementById('lvHint').innerHTML = `🔄 Bosh harakati: ${Math.round(prog)}%`;
+        } else {
+          document.getElementById('lvHint').innerHTML = '⚠️ Yuz aniqlanmadi, kameraga qarang';
+          document.getElementById('lvProgress').style.width = '0%';
         }
-        document.getElementById('lvHint').innerHTML = `🔄 Bosh harakati: ${Math.round(prog)}%`;
-      } else {
-        document.getElementById('lvHint').innerHTML = '⚠️ Yuz aniqlanmadi, kameraga qarang';
-        document.getElementById('lvProgress').style.width = '0%';
+      } catch(e) {
+        console.log('Detection error:', e);
       }
     }, 160);
   }
@@ -755,11 +758,14 @@ function renderPeopleTable() {
     return `<tr>
       <td><span style="color:var(--text3); font-size:0.72rem;">${i+1}</span></td>
       <td><div style="font-weight:600;">${p.firstName} ${p.lastName}</div><div style="font-size:0.7rem; color:var(--text2);">${p.fatherName||''}</div></td>
-      <td>${roleLabel}</td><td>${spec}</td><td>${par}</td><td>${faceBadge}</td>
+      <td>${roleLabel}</td>
+      <td>${spec}</td>
+      <td>${par}</td>
+      <td>${faceBadge}</td>
       <td>
         <button class="btn btn-sm btn-secondary renewBtn" data-id="${p.id}" style="margin-right:6px;">🔄</button>
         <button class="btn btn-sm btn-danger delBtn" data-id="${p.id}">🗑</button>
-      </td>
+       </td>
     </tr>`;
   }).join('');
   document.querySelectorAll('.renewBtn').forEach(b => b.onclick = () => renewFace(parseInt(b.dataset.id)));
@@ -786,9 +792,9 @@ function renewFace(id) {
 
 function toggleRoleFields() {
   let role = document.getElementById('roleSelect').value;
-  document.getElementById('subjectGroup').style.display    = role === 'teacher' ? '' : 'none';
-  document.getElementById('classGradeGroup').style.display = role === 'student' ? '' : 'none';
-  document.getElementById('parallelGroup').style.display   = role === 'student' ? '' : 'none';
+  document.getElementById('subjectGroup').style.display    = role === 'teacher' ? 'block' : 'none';
+  document.getElementById('classGradeGroup').style.display = role === 'student' ? 'block' : 'none';
+  document.getElementById('parallelGroup').style.display   = role === 'student' ? 'block' : 'none';
 }
 
 async function addPerson() {
@@ -920,7 +926,8 @@ function updateLiveList() {
 
 async function drawAndRecognize() {
   if (!faceapiReady || !globalVideo || !globalVideo.videoWidth || !overlayCtx) {
-    requestAnimationFrame(drawAndRecognize); return;
+    requestAnimationFrame(drawAndRecognize); 
+    return;
   }
   let canvas = document.getElementById('overlayCanvas');
   if (canvas.width !== globalVideo.videoWidth)  canvas.width  = globalVideo.videoWidth;
@@ -931,7 +938,8 @@ async function drawAndRecognize() {
   let dets = [];
   try {
     dets = await faceapi.detectAllFaces(globalVideo, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.55 }))
-                .withFaceLandmarks().withFaceDescriptors();
+                      .withFaceLandmarks()
+                      .withFaceDescriptors();
   } catch(e) { 
     console.error('Detection error:', e);
     requestAnimationFrame(drawAndRecognize); 
@@ -951,20 +959,17 @@ async function drawAndRecognize() {
     if (best) {
       overlayCtx.strokeStyle = '#00c896'; overlayCtx.lineWidth = 2.5;
       overlayCtx.strokeRect(x, y, w, h);
-      let cL = Math.min(w, h) * 0.18;
-      overlayCtx.strokeStyle = '#00ffbb'; overlayCtx.lineWidth = 4;
-      [[x,y+cL,x,y,x+cL,y],[x+w-cL,y,x+w,y,x+w,y+cL],[x,y+h-cL,x,y+h,x+cL,y+h],[x+w-cL,y+h,x+w,y+h,x+w,y+h-cL]].forEach(([x1,y1,x2,y2,x3,y3])=>{
-        overlayCtx.beginPath(); overlayCtx.moveTo(x1,y1); overlayCtx.lineTo(x2,y2); overlayCtx.lineTo(x3,y3); overlayCtx.stroke();
-      });
+      overlayCtx.strokeStyle = '#00ffbb'; overlayCtx.lineWidth = 3;
+      
       let label = `${best.firstName} ${best.lastName}`;
       let extra = best.role === 'teacher' ? (best.subject||'') : (best.classGrade ? best.classGrade+'-'+(best.parallel||'') : '');
       let fullLabel = extra ? `${label} (${extra})` : label;
-      overlayCtx.font = "bold 13px Inter, sans-serif";
+      overlayCtx.font = "bold 14px Inter, sans-serif";
       let tw = overlayCtx.measureText(fullLabel).width;
       overlayCtx.fillStyle = "rgba(0,0,0,0.7)";
-      overlayCtx.fillRect(x, y + h + 2, tw + 16, 24);
+      overlayCtx.fillRect(x, y + h + 2, tw + 16, 26);
       overlayCtx.fillStyle = "#00c896";
-      overlayCtx.fillText(fullLabel, x + 8, y + h + 18);
+      overlayCtx.fillText(fullLabel, x + 8, y + h + 20);
 
       let todayMap = getTodayMap();
       if (!todayMap.has(best.id) && !pendingMark.has(best.id)) {
@@ -1004,7 +1009,7 @@ async function initCamera() {
     if (!faceapiReady) await loadModels();
     if (!recognitionRunning) { recognitionRunning = true; drawAndRecognize(); }
     pulse.style.background = 'var(--success)';
-    if (statusDiv) statusDiv.textContent = "Kamera tayyor — bir nechta yuz taniladi";
+    if (statusDiv) statusDiv.textContent = "Kamera tayyor — yuzlar taniladi";
     showToast('Kamera ishga tushdi', 'success');
   } catch(e) {
     pulse.style.background = 'var(--danger)';
@@ -1205,8 +1210,8 @@ async function initApp() {
   document.getElementById('reportTypeSelect').addEventListener('change', renderReport);
   document.getElementById('roleFilterSelect').addEventListener('change', () => {
     let isStudent = document.getElementById('roleFilterSelect').value === 'student';
-    document.getElementById('classFilterGroup').style.display   = isStudent ? '' : 'none';
-    document.getElementById('parallelFilterGroup').style.display = isStudent ? '' : 'none';
+    document.getElementById('classFilterGroup').style.display   = isStudent ? 'block' : 'none';
+    document.getElementById('parallelFilterGroup').style.display = isStudent ? 'block' : 'none';
     renderReport();
   });
   document.getElementById('classFilterSelect').addEventListener('change', () => { updateParallels(); renderReport(); });
